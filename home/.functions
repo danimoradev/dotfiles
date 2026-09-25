@@ -1,0 +1,100 @@
+# Run tests with Pest if available, PHPUnit otherwise
+function p() {
+    if [ -f vendor/bin/pest ]; then
+        vendor/bin/pest "$@"
+    else
+        vendor/bin/phpunit "$@"
+    fi
+}
+
+# Run tests matching a filter
+function pf() {
+    if [ -f vendor/bin/pest ]; then
+        vendor/bin/pest --filter "$@"
+    else
+        vendor/bin/phpunit --filter "$@"
+    fi
+}
+
+# Run the Laravel scheduler every minute (local development)
+function scheduler() {
+    while :; do
+        php artisan schedule:run
+        echo "Sleeping 60 seconds..."
+        sleep 60
+    done
+}
+
+# Create a new directory and enter it
+function mkd() {
+    mkdir -p "$@" && cd "$@"
+}
+
+# All the dig info
+function digga() {
+    dig +nocmd "$1" any +multiline +noall +answer
+}
+
+# Remove a host from ~/.ssh/known_hosts
+function removehost() {
+    ssh-keygen -R "$1"
+}
+
+# Stage everything in the current directory and commit.
+#   commit "Fix login redirect"   uses the given message
+#   commit                        asks Claude to write a one-line message from the diff
+function commit() {
+    local commitMessage="$*"
+
+    git add . || return 1
+
+    if git diff --cached --quiet; then
+        echo "Nothing to commit"
+        return 1
+    fi
+
+    if [ -z "$commitMessage" ]; then
+        # Spinner in the background (&! disowns it, so no job control messages)
+        {
+            local spinner="⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
+            while true; do
+                for (( i=0; i<${#spinner}; i++ )); do
+                    printf "\r${spinner:$i:1} Generating commit message..."
+                    sleep 0.1
+                done
+            done
+        } &!
+        local spinner_pid=$!
+
+        stop_spinner() {
+            { kill $spinner_pid; wait $spinner_pid; } 2>/dev/null
+            printf "\r\033[K"
+        }
+        trap 'stop_spinner; trap - INT; return 1' INT
+
+        # Stat summary for context plus the diff, truncated if large
+        local diff_input
+        diff_input=$(echo "=== Summary ===" && git diff --cached --stat && echo -e "\n=== Diff (truncated if large) ===" && git diff --cached | head -c 50000)
+        commitMessage=$(echo "$diff_input" | claude -p --no-session-persistence --model haiku "Write a single-line commit message for this diff. Output ONLY the message, no quotes, no explanation, no markdown.")
+
+        trap - INT
+        stop_spinner
+
+        if [ -z "$commitMessage" ]; then
+            echo "Could not generate a commit message, nothing was committed (changes are still staged)"
+            return 1
+        fi
+    fi
+
+    git commit -m "$commitMessage"
+}
+
+# Delete local branches whose remote branch is gone
+function git-prune-local() {
+    git fetch -p && git branch -vv | grep ': gone]' | awk '{print $1}' | xargs git branch -D
+}
+
+# Clone a GitHub repository: clone owner/repo [dir]
+function clone() {
+    gh repo clone "$1" "${@:2}"
+}

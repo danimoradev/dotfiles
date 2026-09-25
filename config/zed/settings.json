@@ -1,17 +1,126 @@
 // Zed settings
-// Matched to PhpStorm / VS Code setup
+// Matched to VS Code setup
 {
-  // Theme - light, matching IntelliJ
-  "icon_theme": {
-    "mode": "dark",
-    "light": "Zed (Default)",
-    "dark": "Zed (Default)"
+  "base_keymap": "VSCode",
+
+  // Extensions installed automatically on a fresh machine.
+  // laravel-official only adds the Laravel language server; php and blade provide
+  // the grammars and Intelephense, env provides .env syntax highlighting,
+  // catppuccin and catppuccin-icons provide the theme and icon theme below.
+  "auto_install_extensions": {
+    "laravel-official": true,
+    "php": true,
+    "blade": true,
+    "env": true,
+    "html": true,
+    "catppuccin": true,
+    "catppuccin-icons": true,
   },
+
+  // Windows and projects
+  // Open every project in its own window, both from the UI and from the `zed` CLI
+  // (the CLI still reuses a window when the path is inside an already open project).
+  "default_open_behavior": "new_window",
+  "cli_default_open_behavior": "new_window",
+  // Start with the launchpad (recent projects) instead of restoring the last session
+  "restore_on_startup": "none",
+  "on_new_window": "launchpad",
+  // Allow Zed windows to be grouped as native macOS tabs
   "use_system_window_tabs": true,
-  "show_edit_predictions": true,
+
+  // Theme
+  "theme": "Catppuccin Mocha",
+  "icon_theme": "Catppuccin Mocha",
+
+  // Typography
+  "buffer_font_family": "Menlo",
+  "buffer_font_size": 15.0,
+  "buffer_line_height": {
+    "custom": 1.7,
+  },
+  "ui_font_size": 15.0,
+
+  // Privacy
   "telemetry": {
     "diagnostics": false,
     "metrics": false,
+  },
+
+  // AI
+  "show_edit_predictions": false,
+  "edit_predictions": {
+    "provider": "none",
+  },
+  "agent": {
+    "dock": "right",
+    "enabled": true,
+  },
+
+  // Minimal UI
+  "title_bar": {
+    "show_branch_name": true,
+    "show_menus": true,
+    "show_sign_in": false,
+    "show_onboarding_banner": false,
+    "show_project_items": true,
+  },
+  "status_bar": {
+    "cursor_position_button": false,
+    "active_language_button": true,
+  },
+  "tab_bar": {
+    "show_tab_bar_buttons": false,
+    "show_nav_history_buttons": false,
+    "show": true,
+  },
+  "tabs": {
+    "file_icons": true,
+  },
+  "toolbar": {
+    "breadcrumbs": true,
+    "quick_actions": false,
+  },
+  "scrollbar": {
+    "show": "auto",
+  },
+  "gutter": {
+    "line_numbers": true,
+    "code_actions": true,
+    "folds": true,
+  },
+  "minimap": {
+    "show": "never",
+  },
+  "git": {
+    "inline_blame": {
+      "enabled": false,
+    },
+  },
+  "word_diff_enabled": true,
+  "inlay_hints": {
+    "enabled": false,
+  },
+
+  // Panels (buttons hidden, use keyboard shortcuts)
+  "project_panel": {
+    "hide_root": false,
+    "dock": "left",
+    "button": false,
+    "auto_reveal_entries": true,
+  },
+  "outline_panel": {
+    "button": false,
+  },
+  "collaboration_panel": {
+    "button": false,
+    "dock": "left",
+  },
+  "git_panel": {
+    "dock": "left",
+    "button": false,
+  },
+  "notification_panel": {
+    "button": false,
   },
   "debugger": {
     "button": false,
@@ -22,99 +131,18 @@
   "diagnostics": {
     "button": false,
   },
-  "scroll_beyond_last_line": "off",
-  "autosave": {
-    "after_delay": {
-      "milliseconds": 1000,
-    },
-  },
-  "title_bar": {
-    "show_branch_name": true,
-    "show_branch_icon": false,
-    "show_menus": true,
-    "show_sign_in": false,
-    "show_onboarding_banner": false,
-    "show_project_items": true,
-  },
-  "status_bar": {
-    "cursor_position_button": false,
-    "active_language_button": false,
-  },
-  "edit_predictions": {
-    "provider": "copilot",
-  },
-  "theme": {
-    "mode": "dark",
-    "light": "One Light",
-    "dark": "One Dark"
-  },
-  "theme_overrides": {
-    "One Light": {
-      "terminal.background": "#FDF6E3ff",
-      "terminal.foreground": "#000000ff",
-      "terminal.ansi.black": "#073642ff",
-      "terminal.ansi.red": "#dc322fff",
-      "terminal.ansi.green": "#7aca8cff",
-      "terminal.ansi.yellow": "#bf9c49ff",
-      "terminal.ansi.blue": "#7a9dc8ff",
-      "terminal.ansi.magenta": "#d33682ff",
-      "terminal.ansi.cyan": "#2aa198ff",
-      "terminal.ansi.white": "#eee8d5ff",
-      "terminal.ansi.bright_black": "#002b36ff",
-      "terminal.ansi.bright_red": "#cb4b16ff",
-      "terminal.ansi.bright_green": "#586e75ff",
-      "terminal.ansi.bright_yellow": "#657b83ff",
-      "terminal.ansi.bright_blue": "#839496ff",
-      "terminal.ansi.bright_magenta": "#6c71c4ff",
-      "terminal.ansi.bright_cyan": "#93a1a1ff",
-      "terminal.ansi.bright_white": "#fdf6e3ff",
-      "terminal.cursor": "#657b83ff",
-    },
-  },
-
-  // Typography - matching PhpStorm
-  "buffer_font_family": "JetBrains Mono",
-  "buffer_font_size": 15.0,
-  "buffer_line_height": {
-    "custom": 1.7,
-  },
-  "buffer_font_features": {
-    "liga": true,
-  },
-  "ui_font_size": 14,
-
-  // Minimal UI
-  "tab_bar": {
-    "show": false,
-  },
-  "toolbar": {
-    "breadcrumbs": true,
-    "quick_actions": false,
-  },
-  "scrollbar": {
-    "show": "auto",
-  },
-  "git": {
-    "inline_blame": {
-      "enabled": false,
-    },
-  },
-  "gutter": {
-    "line_numbers": true,
-    "code_actions": true,
-    "folds": true,
-  },
-  "minimap": {
-    "show": "never",
-  },
 
   // Editor behavior
+  "scroll_beyond_last_line": "off",
+  // Save when leaving a buffer. Autosave "after_delay" skips format_on_save,
+  // so it would never run the PHP formatter.
+  "autosave": "on_focus_change",
   "remove_trailing_whitespace_on_save": true,
   "ensure_final_newline_on_save": true,
   "format_on_save": "on",
   "show_completions_on_input": true,
 
-  // Terminal
+  // Terminal. Nerd Font (from the Brewfile) so eza file icons render
   "terminal": {
     "button": false,
     "font_family": "MesloLGM Nerd Font Mono",
@@ -123,65 +151,76 @@
       "custom": 1.5,
     },
     "dock": "bottom",
-    "env": {
-      "AGNOSTER_DIR_FG": "black",
-      "AGNOSTER_GIT_CLEAN_FG": "black",
-      "AGNOSTER_GIT_DIRTY_FG": "black",
-    },
   },
 
   // File associations
   "file_types": {
+    "Blade": ["*.blade.php"],
     "PHP": ["php", "php_cs", "php_cs.dist"],
+    "env": ["**/.env", "**/.env.*", "**/.envrc"],
   },
 
-  // Search exclusions
-  "file_scan_exclusions": ["**/.git", "**/node_modules", "**/bower_components"],
-
-  // Inlay hints off (like codeLens off)
-  "inlay_hints": {
-    "enabled": false,
-  },
-
-  // Project panel on the left
-  "project_panel": {
-    "hide_root": false,
-    "dock": "left",
-    "button": false,
-    "auto_reveal_entries": false,
-  },
-
-  // Hide status bar items
-  "outline_panel": {
-    "button": false,
-  },
-  "collaboration_panel": {
-    "button": false,
-    "dock": "right",
-  },
-  "git_panel": {
-    "button": false,
-  },
-  "notification_panel": {
-    "button": false,
-  },
-  /* Duplicated key auto-commented: "agent": {
-    "button": false
-  }, */
-
-  // Disable AI features for minimal UI
-  "agent": {
-    "enabled": true,
-  },
+  // Hidden from the project panel and search.
+  // This replaces Zed's default list, so the defaults are repeated here.
+  "file_scan_exclusions": [
+    "**/.git",
+    "**/.svn",
+    "**/.hg",
+    "**/.jj",
+    "**/.sl",
+    "**/.repo",
+    "**/CVS",
+    "**/.DS_Store",
+    "**/Thumbs.db",
+    "**/.classpath",
+    "**/.settings",
+    "**/node_modules",
+    "**/bower_components",
+  ],
 
   // Language-specific settings
   "languages": {
     "PHP": {
-      "language_servers": ["intelephense", "!phpactor", "!phptools", "..."],
+      // Only Intelephense (general PHP) and Laravel (routes, views, config, env).
+      // Leaving out "..." keeps phpactor, phptools and phpantom from starting.
+      "language_servers": ["intelephense", "laravel"],
+      "word_diff_enabled": true,
+      "tasks": {
+        "prefer_lsp": true,
+        "enabled": true,
+      },
+      "inlay_hints": {
+        "enabled": true,
+        "show_value_hints": true,
+      },
+      "completions": {
+        "words": "disabled",
+      },
+      "indent_guides": {
+        "enabled": true,
+      },
+      "show_wrap_guides": true,
       "formatter": {
         "external": {
-          "command": "/Users/mora/bin/php-format",
+          "command": "/Users/mora/.local/bin/php-format",
           "arguments": ["{buffer_path}"],
+        },
+      },
+    },
+    "Blade": {
+      "language_servers": ["laravel", "tailwindcss-language-server"],
+      // No Blade formatter is available; Zed would fall back to Prettier and fail
+      "format_on_save": "off",
+    },
+    "env": {
+      "format_on_save": "off",
+    },
+  },
+  "lsp": {
+    "tailwindcss-language-server": {
+      "settings": {
+        "includeLanguages": {
+          "blade": "html",
         },
       },
     },

@@ -1,8 +1,12 @@
 #!/bin/bash
 #
-# Install dotfiles
+# Install dotfiles on a fresh (or existing) Mac.
+# Safe to run more than once: existing files are backed up before being replaced by symlinks.
+#
+# Run it from Terminal.app, not iTerm2: iTerm2 is configured below to load and save its
+# settings from this repository, and a running iTerm2 could overwrite them when it quits.
 
-set -e  # Exit on error (but we use || true for optional steps)
+set -e  # Exit on error (optional steps use || warn)
 
 # Colors
 BLUE='\033[0;34m'
@@ -16,10 +20,31 @@ success() { echo -e "${GREEN}✓${NC} $1"; }
 warn() { echo -e "${YELLOW}⚠${NC} $1"; }
 error() { echo -e "${RED}✗${NC} $1"; exit 1; }
 
+DOTFILES="$HOME/.dotfiles"
+
+# Symlink $1 (in the repo) to $2, backing up $2 first if it's a real file
+link() {
+    local source="$1" target="$2"
+    mkdir -p "$(dirname "$target")"
+    if [ -e "$target" ] && [ ! -L "$target" ]; then
+        mv "$target" "$target.backup-$(date +%Y%m%d%H%M%S)"
+        warn "Backed up existing ${target/#$HOME/~}"
+    fi
+    ln -sfn "$source" "$target"
+}
+
 echo ""
 step "Install Dotfiles"
 echo ""
 warn "This will install/update your terminal setup"
+
+[ -d "$DOTFILES" ] || error "Clone the repository to ~/.dotfiles first"
+
+if [ "$TERM_PROGRAM" = "iTerm.app" ]; then
+    warn "You're running this from iTerm2. Quit iTerm2 and run it from Terminal.app instead,"
+    warn "otherwise iTerm2 may overwrite the settings in ~/.dotfiles/config/iterm."
+fi
+
 echo ""
 read -p "Continue? (y/n) " -n 1 -r
 echo ""
@@ -34,61 +59,64 @@ fi
 echo ""
 sudo -v
 
-# Start
+# Keep sudo alive until the script completes
+while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
+
 touch ~/.hushlogin
-step "Installing Oh My Zsh"
-if [ ! -d ~/.oh-my-zsh ]; then
-    rm -rf ~/.oh-my-zsh
-    curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh | sh -s -- --unattended || warn "Oh My Zsh installation failed"
+
+# Xcode Command Line Tools (git, compilers)
+step "Checking Xcode Command Line Tools"
+if ! xcode-select -p &>/dev/null; then
+    xcode-select --install
+    error "Finish installing the Command Line Tools in the dialog, then run this script again"
 fi
-success "Oh My Zsh installed"
-
-# Git configuration
-step "Configuring Git"
-ln -sf ~/.dotfiles/home/.gitconfig ~/.gitconfig
-ln -sf ~/.dotfiles/home/.gitconfig-square1 ~/.gitconfig-square1
-ln -sf ~/.dotfiles/home/.global-gitignore ~/.global-gitignore
-success "Git configured"
-
-# NPM setup
-step "Configuring npm"
-mkdir -p ~/.npm-packages
-npm config set prefix ~/.npm-packages || warn "npm config failed"
-success "npm configured"
-
-# Symlinks
-step "Creating symlinks"
-rm -f ~/.zshrc
-ln -sf ~/.dotfiles/home/.zshrc ~/.zshrc
-mkdir -p ~/bin
-ln -sf ~/.dotfiles/bin/php-format ~/bin/php-format
-mkdir -p ~/.config/zed
-ln -sf ~/.dotfiles/config/zed/settings.json ~/.config/zed/settings.json
-ln -sf ~/.dotfiles/config/zed/keymap.json ~/.config/zed/keymap.json
-# mkdir -p ~/.config/ghostty
-# ln -sf ~/.dotfiles/config/ghostty/config ~/.config/ghostty/config
-ln -sf ~/.dotfiles/home/.homestead_profile ~/.homestead_profile
-success "Symlinks created"
+success "Command Line Tools installed"
 
 # Homebrew
 step "Installing Homebrew"
-if ! command -v brew &>/dev/null; then
+if ! command -v brew &>/dev/null && [ ! -x /opt/homebrew/bin/brew ]; then
     /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-    echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
-    eval "$(/opt/homebrew/bin/brew shellenv)"
 fi
+if ! grep -q 'brew shellenv' ~/.zprofile 2>/dev/null; then
+    echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
+fi
+eval "$(/opt/homebrew/bin/brew shellenv)"
 success "Homebrew installed"
 
-# Install all packages from Brewfile
+# Install all packages, apps and fonts from the Brewfile
 step "Installing packages from Brewfile"
-brew bundle --file=~/.dotfiles/config/Brewfile || warn "Some packages failed (likely already installed)"
+brew bundle --file="$DOTFILES/config/Brewfile" || warn "Some packages failed (apps installed outside Homebrew are reported as failures)"
 success "Brewfile processed"
 
-# zsh-syntax-highlighting plugin
-step "Linking zsh-syntax-highlighting plugin"
-ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
-ln -sf /opt/homebrew/share/zsh-syntax-highlighting "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting"
-success "zsh-syntax-highlighting linked"
+# Oh My Zsh (KEEP_ZSHRC stops the installer from writing its own ~/.zshrc)
+step "Installing Oh My Zsh"
+if [ ! -d ~/.oh-my-zsh ]; then
+    KEEP_ZSHRC=yes RUNZSH=no sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended || warn "Oh My Zsh installation failed"
+fi
+success "Oh My Zsh installed"
+
+# Symlinks
+step "Creating symlinks"
+link "$DOTFILES/home/.zshrc" ~/.zshrc
+link "$DOTFILES/home/.gitconfig" ~/.gitconfig
+link "$DOTFILES/home/.gitconfig-square1" ~/.gitconfig-square1
+link "$DOTFILES/home/.global-gitignore" ~/.global-gitignore
+link "$DOTFILES/home/.homestead_profile" ~/.homestead_profile
+link "$DOTFILES/bin/php-format" ~/.local/bin/php-format
+link "$DOTFILES/config/zed/settings.json" ~/.config/zed/settings.json
+link "$DOTFILES/config/zed/keymap.json" ~/.config/zed/keymap.json
+link "$DOTFILES/config/bottom/bottom.toml" ~/Library/Application\ Support/bottom/bottom.toml
+success "Symlinks created"
+
+# iTerm2 preferences: load from and save to the repository
+step "Configuring iTerm2 preferences"
+defaults write com.googlecode.iterm2 PrefsCustomFolder -string "~/.dotfiles/config/iterm"
+defaults write com.googlecode.iterm2 LoadPrefsFromCustomFolder -bool true
+# Save changes made in iTerm2 settings back to the folder above (same as the current Mac),
+# so they end up in the repo instead of being lost
+defaults write com.googlecode.iterm2 NoSyncNeverRemindPrefsChangesLostForFile -bool true
+defaults write com.googlecode.iterm2 NoSyncNeverRemindPrefsChangesLostForFile_selection -int 2
+success "iTerm2 preferences configured"
 
 # fnm - Node.js version manager
 step "Setting up fnm"
@@ -103,25 +131,42 @@ npm install -g agent-browser || warn "agent-browser already installed or failed"
 agent-browser install 2>/dev/null || warn "agent-browser setup skipped"
 success "npm packages processed"
 
+# Laravel Herd provides PHP and Composer, but only after it has been opened once
+step "Setting up Laravel Herd"
+HERD_BIN="$HOME/Library/Application Support/Herd/bin"
+if [ ! -x "$HERD_BIN/composer" ]; then
+    open -a Herd || warn "Herd is not installed"
+    echo "Finish the Herd setup in its window (it installs PHP and Composer)."
+    read -p "Press Enter when Herd is ready... " -r
+fi
+export PATH="$HERD_BIN:$PATH"
+
 # Global Composer packages
 step "Installing global Composer packages"
-composer global require laravel/pint || warn "pint already installed or failed"
+# pint is the fallback formatter used by bin/php-format in Laravel projects
+if [ ! -x ~/.composer/vendor/bin/pint ]; then
+    composer global require laravel/pint || warn "pint installation failed (run bin/update later)"
+fi
 success "Composer packages processed"
-
-# iTerm2 preferences
-step "Configuring iTerm2 preferences"
-defaults write com.googlecode.iterm2 PrefsCustomFolder -string "~/.dotfiles/config/iterm"
-defaults write com.googlecode.iterm2 LoadPrefsFromCustomFolder -bool true
-success "iTerm2 preferences configured"
 
 # Claude Code setup
 echo ""
 read -p "Install Claude Code? (y/n) " -n 1 -r
 echo ""
 if [[ $REPLY =~ ^[Yy]$ ]]; then
-    bash ~/.dotfiles/bin/install-claude-code || warn "Claude Code setup had issues"
+    bash "$DOTFILES/bin/install-claude-code" || warn "Claude Code setup had issues"
 else
     warn "Skipping Claude Code installation"
+fi
+
+# macOS defaults
+echo ""
+read -p "Apply macOS defaults (Dock, Finder, trackpad, security...)? (y/n) " -n 1 -r
+echo ""
+if [[ $REPLY =~ ^[Yy]$ ]]; then
+    bash "$DOTFILES/macos/set-defaults.sh" || warn "macOS defaults had issues"
+else
+    warn "Skipping macOS defaults (run ~/.dotfiles/macos/set-defaults.sh later)"
 fi
 
 # Done
@@ -129,8 +174,13 @@ echo ""
 success "Installation complete!"
 echo ""
 step "Next steps:"
-echo "  • Restore settings: mackup restore (if you have backups)"
-echo "  • Customize aliases: ~/.dotfiles-custom/shell/.aliases"
+echo "  • Log out and back in so all macOS settings apply"
+echo "  • Enable FileVault: System Settings > Privacy & Security > FileVault"
+echo "  • Safari: Settings > Advanced > Show features for web developers"
+echo "  • GitHub: gh auth login"
+echo "  • SSH key: ssh-keygen -t ed25519, then add it to GitHub and Bitbucket"
+echo "  • App Store and licensed apps (Xcode, Microsoft Office, WhatsApp, WireGuard, Parallels)"
+echo "  • Machine specific shell settings: ~/.zshrc.local"
 echo ""
 echo "Optional:"
 echo "  • Discover more agent skills: https://skills.sh"

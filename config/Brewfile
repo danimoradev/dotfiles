@@ -1,10 +1,73 @@
 # Dotfiles Brewfile
-# Install with: brew bundle --file=~/.dotfiles/Brewfile
+# Install with: brew bundle --file=~/.dotfiles/config/Brewfile
+#
+# PHP and Composer come from Laravel Herd, not Homebrew.
+
+tap "robzolkos/fizzy-cli"
 
 # Core tools
-brew "composer"
 brew "gh"
+brew "git-lfs"
+brew "git-delta"
+brew "jq"
+brew "fizzy-cli"
+
+# Zsh
+brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
 
 # Modern CLI tools
 brew "fnm"
+brew "uv"
+brew "ripgrep"
+brew "fd"
+brew "fzf"
+brew "bat"
+brew "eza"
+brew "zoxide"
+brew "bottom"
+
+# Mobile (Flutter / iOS)
+brew "cocoapods"
+brew "fvm"
+
+# PDF and image processing
+brew "ghostscript"
+brew "poppler"
+
+# Fonts
+# Nerd Font for iTerm2 and the Zed terminal (file icons in eza)
+cask "font-meslo-lg-nerd-font"
+
+# Development apps
+cask "herd"
+cask "zed"
+cask "iterm2"
+cask "visual-studio-code"
+cask "tableplus"
+cask "ray"
+cask "tinkerwell"
+cask "postman"
+cask "yaak"
+cask "redis-insight"
+cask "sourcetree"
+cask "github"
+cask "termius"
+cask "cyberduck"
+cask "claude"
+
+# Utilities
+cask "1password"
+cask "google-chrome"
+cask "choosy"
+cask "hiddenbar"
+cask "codexbar"
+cask "appcleaner"
+cask "imageoptim"
+cask "elgato-stream-deck"
+cask "cloudflare-warp"
+
+# Communication and files
+cask "slack"
+cask "figma"
+cask "dropbox"
