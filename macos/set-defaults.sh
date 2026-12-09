@@ -3,7 +3,30 @@
 # Configure macOS defaults for development
 # Targets macOS 26 (Tahoe) on Apple Silicon
 
+#
+# Usage: set-defaults.sh [--yes] [--wipe-dock]
+#   --yes        don't ask for confirmation (also implied when not run from a terminal)
+#   --wipe-dock  remove all app icons from the Dock without asking
+# The administrator password is still needed for the sudo steps.
+
 echo 'start macos/set-defaults.sh'
+
+ASSUME_YES=false
+WIPE_DOCK=ask
+for arg in "$@"; do
+    case "$arg" in
+        -y|--yes) ASSUME_YES=true ;;
+        --wipe-dock) WIPE_DOCK=yes ;;
+        *) echo "Unknown option: $arg"; exit 1 ;;
+    esac
+done
+
+# Without a terminal there's nobody to answer the prompts
+INTERACTIVE=true
+[ -t 0 ] || INTERACTIVE=false
+if ! $INTERACTIVE; then
+    ASSUME_YES=true
+fi
 
 set -e
 
@@ -20,12 +43,14 @@ warn() { echo -e "${YELLOW}⚠${NC} $1"; }
 echo ""
 warn "This will change macOS system settings."
 echo "Close System Settings before continuing."
-echo ""
-read -p "Continue? (y/n) " -n 1 -r
-echo ""
-if [[ ! $REPLY =~ ^[Yy]$ ]]; then
-    echo "Cancelled."
-    exit 0
+if ! $ASSUME_YES; then
+    echo ""
+    read -p "Continue? (y/n) " -n 1 -r
+    echo ""
+    if [[ ! $REPLY =~ ^[Yy]$ ]]; then
+        echo "Cancelled."
+        exit 0
+    fi
 fi
 
 # Ask for the administrator password upfront
@@ -135,8 +160,12 @@ step "Configuring security"
 
 # Require password immediately after sleep or screen saver begins.
 # The old com.apple.screensaver askForPassword keys are ignored since macOS 10.13.
-# This prompts for your login password.
-sysadminctl -screenLock immediate -password - || warn "Could not set screen lock delay"
+# sysadminctl asks for your login password, so this is skipped without a terminal.
+if $INTERACTIVE; then
+    sysadminctl -screenLock immediate -password - || warn "Could not set screen lock delay"
+else
+    warn "Skipped screen lock delay (needs a terminal): run sysadminctl -screenLock immediate -password -"
+fi
 
 # Enable the application firewall
 sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate on > /dev/null
@@ -282,10 +311,14 @@ defaults write com.apple.dock wvous-br-corner -int 3
 defaults write com.apple.dock wvous-br-modifier -int 0
 
 # Wipe all (default) app icons from the Dock.
-# Only useful on a new Mac, so ask first instead of wiping the Dock on every run.
-read -p "Remove all app icons from the Dock? (y/n) " -n 1 -r
-echo ""
-if [[ $REPLY =~ ^[Yy]$ ]]; then
+# Only useful on a new Mac, so it's opt-in: ask, or pass --wipe-dock.
+# With --yes or without a terminal the Dock is left alone unless --wipe-dock is given.
+if [ "$WIPE_DOCK" = ask ] && ! $ASSUME_YES; then
+    read -p "Remove all app icons from the Dock? (y/n) " -n 1 -r
+    echo ""
+    [[ $REPLY =~ ^[Yy]$ ]] && WIPE_DOCK=yes
+fi
+if [ "$WIPE_DOCK" = yes ]; then
     defaults write com.apple.dock persistent-apps -array
 fi
 

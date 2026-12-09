@@ -97,6 +97,11 @@ success "Oh My Zsh installed"
 
 # Symlinks
 step "Creating symlinks"
+# Remove the php-format symlink earlier versions put in ~/bin (it now lives in ~/.local/bin)
+if [ -L ~/bin/php-format ] && [[ "$(readlink ~/bin/php-format)" == "$DOTFILES/"* ]]; then
+    rm ~/bin/php-format
+    rmdir ~/bin 2>/dev/null || true
+fi
 link "$DOTFILES/home/.zshrc" ~/.zshrc
 link "$DOTFILES/home/.gitconfig" ~/.gitconfig
 link "$DOTFILES/home/.gitconfig-square1" ~/.gitconfig-square1
@@ -120,6 +125,12 @@ success "iTerm2 preferences configured"
 
 # fnm - Node.js version manager
 step "Setting up fnm"
+# Earlier versions set npm's global prefix to ~/.npm-packages. That makes global packages
+# install outside the fnm-managed Node, where the new PATH no longer looks for them.
+if [ -f ~/.npmrc ] && grep -qE '^prefix=.*\.npm-packages' ~/.npmrc; then
+    sed -i '' '/^prefix=.*\.npm-packages/d' ~/.npmrc
+    warn "Removed the old ~/.npm-packages prefix from ~/.npmrc (old packages stay in ~/.npm-packages)"
+fi
 eval "$(fnm env --use-on-cd)" || warn "fnm activation failed"
 fnm install --lts || warn "fnm install failed"
 fnm use lts-latest || warn "fnm use failed"

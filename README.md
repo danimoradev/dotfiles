@@ -41,6 +41,8 @@ It can be run again on an existing Mac. The files it symlinks:
 
 PHP and Composer are provided by [Laravel Herd](https://herd.laravel.com). Open Herd once after installing it.
 
+`home/.aliases` and `home/.functions` aren't symlinked: `.zshrc` sources them straight from `~/.dotfiles/home/`.
+
 Machine specific shell settings that shouldn't be committed go in `~/.zshrc.local`.
 
 ## macOS defaults

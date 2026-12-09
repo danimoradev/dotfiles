@@ -202,8 +202,10 @@
       "show_wrap_guides": true,
       "formatter": {
         "external": {
-          "command": "/Users/mora/.local/bin/php-format",
-          "arguments": ["{buffer_path}"],
+          // Run through sh so $HOME is expanded and the path works for any username
+          // (bin/install links php-format into ~/.local/bin).
+          "command": "/bin/sh",
+          "arguments": ["-c", "exec \"$HOME/.local/bin/php-format\" \"$1\"", "php-format", "{buffer_path}"],
         },
       },
     },
