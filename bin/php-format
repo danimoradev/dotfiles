@@ -7,6 +7,16 @@ TMP_FILE=$(mktemp /tmp/php-format-XXXXXX.php)
 cat > "$TMP_FILE"
 
 BUFFER_PATH="$1"
+
+# Without an absolute path (e.g. an unsaved buffer) there's no project to look up:
+# return the buffer unchanged. A relative or empty path would make the loop below
+# stop at "." instead of "/" and never end.
+if [[ "$BUFFER_PATH" != /* ]]; then
+    cat "$TMP_FILE"
+    rm "$TMP_FILE"
+    exit 0
+fi
+
 PROJECT_ROOT=$(dirname "$BUFFER_PATH")
 while [[ "$PROJECT_ROOT" != "/" ]]; do
     if [[ -f "$PROJECT_ROOT/composer.json" ]]; then
