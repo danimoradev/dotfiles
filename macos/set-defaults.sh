@@ -123,7 +123,8 @@ defaults write NSGlobalDomain AppleMeasurementUnits -string "Centimeters"
 defaults write NSGlobalDomain AppleMetricUnits -bool true
 
 # Set the timezone; see `sudo systemsetup -listtimezones` for other values
-sudo systemsetup -settimezone "Europe/Madrid" > /dev/null
+# (|| warn: a failure here shouldn't stop the rest of the script, which runs with set -e)
+sudo systemsetup -settimezone "Europe/Madrid" > /dev/null || warn "Could not set the timezone (set it in System Settings > General > Date & Time)"
 
 # Disable auto-correct
 defaults write NSGlobalDomain NSAutomaticSpellingCorrectionEnabled -bool false
@@ -168,7 +169,8 @@ else
 fi
 
 # Enable the application firewall
-sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate on > /dev/null
+sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate on > /dev/null || \
+    warn "Could not turn on the firewall (System Settings > Network > Firewall)"
 
 if ! fdesetup isactive &> /dev/null; then
     warn "FileVault is off. Enable it in System Settings > Privacy & Security > FileVault."
@@ -299,7 +301,7 @@ defaults write com.apple.dock showhidden -bool true
 #  5: Start screen saver
 #  6: Disable screen saver
 # 10: Put display to sleep
-# 11: Launchpad
+# 11: Launchpad (removed in macOS 26, don't use)
 # 12: Notification Center
 # 13: Lock Screen
 # 14: Quick Note

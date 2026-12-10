@@ -43,6 +43,8 @@ PHP and Composer are provided by [Laravel Herd](https://herd.laravel.com). Open 
 
 `home/.aliases` and `home/.functions` aren't symlinked: `.zshrc` sources them straight from `~/.dotfiles/home/`.
 
+Rosetta isn't installed by default, and upgrading to macOS 27.0 removes it. Nothing here needs it; if an Intel-only app asks for it, run `softwareupdate --install-rosetta --agree-to-license`.
+
 Machine specific shell settings that shouldn't be committed go in `~/.zshrc.local`.
 
 ## macOS defaults
