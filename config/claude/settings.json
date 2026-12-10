@@ -5,7 +5,6 @@
   "permissions": {
     "allow": [
       "Skill(ray-skill:*)",
-      "Skill(fizzy:*)",
       "Bash(gh:*)",
       "Bash(curl:*)",
       "Bash(composer:*)",
