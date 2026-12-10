@@ -24,8 +24,7 @@ Never mention Claude Code in PR descriptions, PR comments, or issue comments
 Never add a Co-Authored-By line, or any other Claude attribution, to commit messages
 
 ## Command Execution Environment
-Before running any shell command in a project, read the file `.claude/project-commands-environment.md`
-in the project root (if it exists). It specifies where and how commands must be executed
-for that project (e.g. inside a VM, via a local dev tool, bare host, etc.).
-
-If the file does not exist, stop execution and force me to create it before continuing.
+If `.claude/project-commands-environment.md` exists in the project root, read it before running shell commands.
+It specifies where and how commands must be executed for that project.
+If it doesn't, assume Herd and run commands on the host, and suggest creating the file once
+(from `~/.dotfiles/config/claude/project-commands-environment-template.md`) without blocking.
