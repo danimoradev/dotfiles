@@ -46,6 +46,10 @@ success "All Node versions updated"
 
 # Update global Composer packages
 step "Updating global Composer packages"
+# pint is the fallback formatter used by bin/php-format in Laravel projects
+if [ ! -x ~/.composer/vendor/bin/pint ]; then
+    composer global require laravel/pint || warn "pint installation failed"
+fi
 composer global update
 success "Composer packages updated"
 

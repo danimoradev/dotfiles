@@ -1,1 +1,3 @@
 shell/.usrpass
+# Claude.ai synced skills (written here because ~/.claude/skills is a symlink)
+config/claude/skills/synced/

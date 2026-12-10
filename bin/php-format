@@ -1,38 +1,42 @@
 #!/bin/bash
 
 # Zed passes buffer content on stdin and expects formatted output on stdout.
-# {buffer_path} is passed as $1 for context (file extension, config lookup).
+# {buffer_path} is passed as $1 so the project root (and its config) can be found.
 
-FILE="$1"
-GLOBAL_PINT="/Users/mora/.composer/vendor/bin/pint"
+TMP_FILE=$(mktemp /tmp/php-format-XXXXXX.php)
+cat > "$TMP_FILE"
 
-# Find project root by walking up from the file's directory
-find_project_root() {
-    local dir="$1"
-    while [ "$dir" != "/" ]; do
-        if [ -f "$dir/composer.json" ]; then
-            echo "$dir"
-            return
-        fi
-        dir="$(dirname "$dir")"
-    done
-}
+BUFFER_PATH="$1"
 
-PROJECT_ROOT=$(find_project_root "$(dirname "$FILE")")
-
-# Write stdin to a temp file
-TEMP=$(mktemp /tmp/php-format.XXXXXX.php)
-cat > "$TEMP"
-
-# Use project-local formatter if available, otherwise global pint
-if [ -n "$PROJECT_ROOT" ] && [ -f "$PROJECT_ROOT/vendor/bin/pint" ]; then
-    "$PROJECT_ROOT/vendor/bin/pint" "$TEMP" > /dev/null 2>&1
-elif [ -n "$PROJECT_ROOT" ] && [ -f "$PROJECT_ROOT/vendor/bin/php-cs-fixer" ]; then
-    cd "$PROJECT_ROOT"
-    ./vendor/bin/php-cs-fixer fix --allow-risky=yes "$TEMP" > /dev/null 2>&1
-else
-    "$GLOBAL_PINT" "$TEMP" > /dev/null 2>&1
+# Without an absolute path (e.g. an unsaved buffer) there's no project to look up:
+# return the buffer unchanged. A relative or empty path would make the loop below
+# stop at "." instead of "/" and never end.
+if [[ "$BUFFER_PATH" != /* ]]; then
+    cat "$TMP_FILE"
+    rm "$TMP_FILE"
+    exit 0
 fi
 
-cat "$TEMP"
-rm -f "$TEMP"
+PROJECT_ROOT=$(dirname "$BUFFER_PATH")
+while [[ "$PROJECT_ROOT" != "/" ]]; do
+    if [[ -f "$PROJECT_ROOT/composer.json" ]]; then
+        break
+    fi
+    PROJECT_ROOT=$(dirname "$PROJECT_ROOT")
+done
+
+# Run from the project root so pint.json / .php-cs-fixer.php are picked up
+cd "$PROJECT_ROOT" || exit 1
+
+if [[ -f "$PROJECT_ROOT/vendor/bin/pint" ]]; then
+    "$PROJECT_ROOT/vendor/bin/pint" "$TMP_FILE" --quiet
+elif [[ -f "$PROJECT_ROOT/vendor/bin/php-cs-fixer" ]]; then
+    "$PROJECT_ROOT/vendor/bin/php-cs-fixer" fix "$TMP_FILE" --allow-risky=yes --using-cache=no --quiet
+elif [[ -f "$PROJECT_ROOT/artisan" && -x "$HOME/.composer/vendor/bin/pint" ]]; then
+    # Global pint only for Laravel projects, so other PHP projects (WordPress, etc.)
+    # aren't rewritten with the Laravel preset
+    "$HOME/.composer/vendor/bin/pint" "$TMP_FILE" --quiet
+fi
+
+cat "$TMP_FILE"
+rm "$TMP_FILE"

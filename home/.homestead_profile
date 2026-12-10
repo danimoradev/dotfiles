@@ -1,3 +1,0 @@
-function homestead() {
-   ( cd ~/Documents/Projects/Homestead && vagrant $* )
-}

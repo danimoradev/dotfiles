@@ -1,0 +1,19 @@
+# bottom (btm) configuration, used by the `top` and `htop` aliases
+# Docs: https://clementtsang.github.io/bottom/stable/configuration/config-file/
+
+[flags]
+# Refresh once per second
+rate = "1s"
+temperature_type = "c"
+# MacBook: show the battery widget
+battery = true
+# Start with the process list selected
+default_widget_type = "proc"
+show_table_scroll_position = true
+# Never rewrite this file (it's symlinked from ~/.dotfiles)
+no_write = true
+
+[processes]
+# Group helper processes with the same name (Chrome, Slack, Zed, ...)
+default_grouped = true
+columns = ["cpu%", "mem%", "pid", "name", "user", "state"]
