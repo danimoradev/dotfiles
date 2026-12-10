@@ -3,16 +3,11 @@
 #
 # PHP and Composer come from Laravel Herd, not Homebrew.
 
-# Third-party tap. Homebrew 6+ won't run a third-party tap's code until it's trusted,
-# so fizzy-cli is trusted on its own entry below (only that formula, not the whole tap).
-tap "robzolkos/fizzy-cli"
-
 # Core tools
 brew "gh"
 brew "git-lfs"
 brew "git-delta"
 brew "jq"
-brew "robzolkos/fizzy-cli/fizzy-cli", trusted: true
 
 # Zsh
 brew "zsh-autosuggestions"
