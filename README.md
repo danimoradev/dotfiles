@@ -31,7 +31,6 @@ It can be run again on an existing Mac. The files it symlinks:
 |---|---|
 | `home/.zshrc` | `~/.zshrc` |
 | `home/.gitconfig` | `~/.gitconfig` |
-| `home/.gitconfig-square1` | `~/.gitconfig-square1` |
 | `home/.global-gitignore` | `~/.global-gitignore` |
 | `home/.homestead_profile` | `~/.homestead_profile` |
 | `config/zed/*.json` | `~/.config/zed/` |

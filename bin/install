@@ -102,9 +102,12 @@ if [ -L ~/bin/php-format ] && [[ "$(readlink ~/bin/php-format)" == "$DOTFILES/"*
     rm ~/bin/php-format
     rmdir ~/bin 2>/dev/null || true
 fi
+# Remove the link to the old work git identity (home/.gitconfig-square1 was deleted)
+if [ -L ~/.gitconfig-square1 ] && [[ "$(readlink ~/.gitconfig-square1)" == "$DOTFILES/"* ]]; then
+    rm ~/.gitconfig-square1
+fi
 link "$DOTFILES/home/.zshrc" ~/.zshrc
 link "$DOTFILES/home/.gitconfig" ~/.gitconfig
-link "$DOTFILES/home/.gitconfig-square1" ~/.gitconfig-square1
 link "$DOTFILES/home/.global-gitignore" ~/.global-gitignore
 link "$DOTFILES/home/.homestead_profile" ~/.homestead_profile
 link "$DOTFILES/bin/php-format" ~/.local/bin/php-format
