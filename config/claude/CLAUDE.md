@@ -21,6 +21,7 @@ For questions about GitHub, use the gh tool
 Do not include a "Test plan" section in PR descriptions
 NEVER commit or push changes on your behalf, wait for me the explicitly ask you to make it.
 Never mention Claude Code in PR descriptions, PR comments, or issue comments
+Never add a Co-Authored-By line, or any other Claude attribution, to commit messages
 
 ## Command Execution Environment
 Before running any shell command in a project, read the file `.claude/project-commands-environment.md`

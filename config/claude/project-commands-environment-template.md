@@ -5,8 +5,8 @@
 <!-- Pick ONE -->
 - [ ] Laravel (PHP)
 - [ ] WordPress
-- [ ] Go
-- [ ] Rust
+- [ ] Laravel Go
+- [ ] Laravel Rust
 - [ ] Other: ___________
 
 ## Versions
@@ -14,10 +14,10 @@
 | Component  | Version |
 |------------|---------|
 | PHP        |         | <!-- remove if not PHP (Laravel, WordPress) -->
-| Laravel    |         | <!-- remove if not Laravel -->
+| Laravel    |         | <!-- framework version: Laravel (PHP), Laravel Go or Laravel Rust -->
 | WordPress  |         | <!-- remove if not WordPress -->
-| Go         |         | <!-- remove if not Go -->
-| Rust       |         | <!-- remove if not Rust -->
+| Go         |         | <!-- remove if not Laravel Go -->
+| Rust       |         | <!-- remove if not Laravel Rust -->
 | Node       |         | <!-- e.g. 20.11.0 — managed via fnm -->
 | npm        |         | <!-- usually comes with Node, but specify if pinned -->
 
@@ -35,15 +35,14 @@
 
 ## How to run commands in this project
 
-<!-- Keep the section for this project's type and delete the other -->
+Commands run directly on the host. Herd manages the language toolchains and the local server
+for every project type: PHP (Laravel, WordPress), Laravel Go and Laravel Rust.
 
-### PHP projects (Laravel, WordPress): Laravel Herd
-
-Commands run directly on the host. Herd manages PHP and the local server.
-
-- PHP binary: managed by Herd (check active version with `herd php --version`)
 - Run everything from the project root on the host
-- Use `herd open` to launch in browser if needed
+- The site is served at its `.test` domain. Use `herd open` to launch it in the browser
+- PHP: managed by Herd (check the active version with `herd php --version`)
+- Laravel Go and Laravel Rust: Herd installs and updates Go and Rust, and builds and starts the app with `laravel dev`.
+  Use `go` (e.g. `go test ./...`) or `cargo` (e.g. `cargo test`) for other commands. Laravel Go needs Go 1.27 or later, Laravel Rust needs Rust 1.99 or later
 
 **npm commands** run directly on the host as well. Before any `npm` or `node` command, activate the correct Node version:
 
@@ -52,15 +51,3 @@ fnm use   # uses .nvmrc or .node-version if present
 # or
 fnm use 20.11.0   # specify version explicitly if no .nvmrc and no .node-version
 ```
-
----
-
-### Go and Rust projects
-
-Herd only serves PHP, so Go and Rust projects run with their own toolchain, directly on the host.
-
-- Run everything from the project root on the host
-- Go: use `go` (e.g. `go build ./...`, `go test ./...`). The version comes from the `go` line in `go.mod`
-- Rust: use `cargo` (e.g. `cargo build`, `cargo test`). The version comes from `rust-toolchain.toml` if present
-
-If the project also has a frontend, run `npm` on the host too. Run `fnm use` first (it reads `.nvmrc` or `.node-version`).
