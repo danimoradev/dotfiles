@@ -23,7 +23,7 @@
 [gpg]
 	format = ssh
 
-# Enable once the key is added to GitHub/Bitbucket as a signing key
+# Enable once the key is added to GitHub as a signing key
 # [commit]
 # 	gpgsign = true
 

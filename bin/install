@@ -102,14 +102,15 @@ if [ -L ~/bin/php-format ] && [[ "$(readlink ~/bin/php-format)" == "$DOTFILES/"*
     rm ~/bin/php-format
     rmdir ~/bin 2>/dev/null || true
 fi
-# Remove the link to the old work git identity (home/.gitconfig-square1 was deleted)
-if [ -L ~/.gitconfig-square1 ] && [[ "$(readlink ~/.gitconfig-square1)" == "$DOTFILES/"* ]]; then
-    rm ~/.gitconfig-square1
-fi
+# Remove links to files this repo no longer has (work git identity, Homestead helper)
+for old in ~/.gitconfig-square1 ~/.homestead_profile; do
+    if [ -L "$old" ] && [[ "$(readlink "$old")" == "$DOTFILES/"* ]]; then
+        rm "$old"
+    fi
+done
 link "$DOTFILES/home/.zshrc" ~/.zshrc
 link "$DOTFILES/home/.gitconfig" ~/.gitconfig
 link "$DOTFILES/home/.global-gitignore" ~/.global-gitignore
-link "$DOTFILES/home/.homestead_profile" ~/.homestead_profile
 link "$DOTFILES/bin/php-format" ~/.local/bin/php-format
 link "$DOTFILES/config/zed/settings.json" ~/.config/zed/settings.json
 link "$DOTFILES/config/zed/keymap.json" ~/.config/zed/keymap.json
@@ -192,7 +193,7 @@ echo "  • Log out and back in so all macOS settings apply"
 echo "  • Enable FileVault: System Settings > Privacy & Security > FileVault"
 echo "  • Safari: Settings > Advanced > Show features for web developers"
 echo "  • GitHub: gh auth login"
-echo "  • SSH key: ssh-keygen -t ed25519, then add it to GitHub and Bitbucket"
+echo "  • SSH key: ssh-keygen -t ed25519, then add it to GitHub"
 echo "  • If an app asks for Rosetta (Intel-only apps): softwareupdate --install-rosetta --agree-to-license"
 echo "    It isn't installed on a new Mac, upgrading to macOS 27.0 removes it, and it's mostly gone in macOS 28"
 echo "  • App Store and licensed apps (Xcode, Microsoft Office, WhatsApp, WireGuard, Parallels)"

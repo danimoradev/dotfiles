@@ -32,7 +32,6 @@ It can be run again on an existing Mac. The files it symlinks:
 | `home/.zshrc` | `~/.zshrc` |
 | `home/.gitconfig` | `~/.gitconfig` |
 | `home/.global-gitignore` | `~/.global-gitignore` |
-| `home/.homestead_profile` | `~/.homestead_profile` |
 | `config/zed/*.json` | `~/.config/zed/` |
 | `config/claude/*` | `~/.claude/` (via `bin/install-claude-code`) |
 | `bin/php-format` | `~/.local/bin/php-format` |

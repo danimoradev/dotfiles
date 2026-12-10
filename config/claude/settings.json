@@ -13,7 +13,6 @@
       "Bash(vendor/bin/pest:*)",
       "Bash(git:*)",
       "Bash(php artisan:*)",
-      "Bash(homestead:*)",
       "Bash(npm:*)",
       "Bash(npx:*)",
       "Bash(yarn:*)",

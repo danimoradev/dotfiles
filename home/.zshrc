@@ -15,9 +15,6 @@ fpath=(/opt/homebrew/share/zsh/site-functions $fpath)
 
 source $ZSH/oh-my-zsh.sh
 
-# Homestead helper
-source ~/.homestead_profile
-
 # Do not auto update brew on every install (bin/update handles it)
 export HOMEBREW_NO_AUTO_UPDATE=1
 
